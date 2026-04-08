@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WebSocket Live Stream</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #0f172a;
+        color: #e2e8f0;
+        text-align: center;
+      }
+
+      h1 {
+        margin-top: 20px;
+      }
+
+      #status {
+        margin: 10px;
+        font-weight: bold;
+      }
+
+      #messages {
+        margin: 20px auto;
+        width: 80%;
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid #334155;
+        padding: 10px;
+        background: #020617;
+        text-align: left;
+      }
+
+      .msg {
+        padding: 5px;
+        border-bottom: 1px solid #1e293b;
+      }
+
+      .price {
+        color: #22c55e;
+      }
+
+      .quantity {
+        color: #38bdf8;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>📡 WebSocket Live BTC Stream</h1>
+    <div id="status">Connecting...</div>
+
+    <div id="messages"></div>
+
+    <script>
+      const status = document.getElementById('status');
+      const messages = document.getElementById('messages');
+
+      const ws = new WebSocket('ws://localhost:8765');
+
+      ws.onopen = () => {
+        status.innerText = 'Connected';
+      };
+
+      ws.onclose = () => {
+        status.innerText = 'Disconnected';
+      };
+
+      ws.onerror = () => {
+        status.innerText = 'Error';
+      };
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        const div = document.createElement('div');
+        div.className = 'msg';
+
+        div.innerHTML = `
+      Price: <span class="price">${data.price}</span> |
+      Qty: <span class="quantity">${data.quantity}</span>
+    `;
+
+        messages.prepend(div);
+
+        if (messages.children.length > 50) {
+          messages.removeChild(messages.lastChild);
+        }
+      };
+    </script>
+  </body>
+</html>
